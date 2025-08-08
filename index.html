@@ -1,0 +1,370 @@
+<!-- Save this as index.html and open in your browser -->
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Review & Recall — Dhandaxpress (Zero ₹)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body{font-family:Inter,system-ui,Arial;margin:12px;background:#f6f7fb;color:#111}
+    .wrap{max-width:980px;margin:0 auto}
+    .card{background:#fff;border-radius:10px;padding:12px;margin:10px 0;box-shadow:0 1px 6px rgba(0,0,0,0.06)}
+    h1{margin:6px 0;font-size:20px}
+    input,select,textarea,button{padding:8px;border:1px solid #ddd;border-radius:6px;font-size:14px}
+    input,select,textarea{width:100%;box-sizing:border-box;margin:6px 0}
+    .row{display:flex;gap:8px}
+    .col{flex:1}
+    button{background:#0b7cff;color:white;border:none}
+    small{color:#666}
+    table{width:100%;border-collapse:collapse}
+    td,th{padding:8px;border-bottom:1px solid #f0f0f0}
+    .muted{color:#777;font-size:13px}
+    .btn-light{background:#eee;color:#222}
+    .pill{display:inline-block;padding:4px 8px;background:#f1f5ff;border-radius:999px;font-size:12px;color:#235}
+    .danger{background:#ff4d4d;color:#fff}
+    pre{background:#111;color:#fff;padding:8px;border-radius:6px;overflow:auto}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🔥 Review & Recall — Dhandaxpress (Zero ₹)</h1>
+    <div class="card">
+      <strong>Settings</strong>
+      <div class="muted">Set shop info & default review link (how to get it below)</div>
+      <input id="shopName" placeholder="Shop name (eg: Mehbub Kirana)">
+      <input id="shopPhone" placeholder="Your phone (for templates, e.g. 919876543210)">
+      <input id="reviewLink" placeholder="Google 'Write a review' link (paste full link)">
+      <div class="row">
+        <button onclick="saveSettings()">Save settings</button>
+        <button class="btn-light" onclick="loadSettings()">Load</button>
+        <button class="btn-light" onclick="exportData()">Export JSON</button>
+        <button class="btn-light" onclick="importDataPrompt()">Import JSON</button>
+      </div>
+      <small>Important: Use full Google review link (see next small box). For WhatsApp messages, use numbers with country code (eg 91xxxxxxxxxx).</small>
+      <div style="margin-top:8px;padding:8px;background:#f8fbff;border-radius:6px">
+        <b>How to get Google Review link (simple):</b>
+        <ol>
+          <li>Search your shop on Google Maps (desktop).</li>
+          <li>Click "Write a review".</li>
+          <li>Copy the URL from browser when the review box is open — paste it above.</li>
+        </ol>
+        <small class="muted">If you can't find it, tell me and I'll give a step-by-step for your specific case.</small>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Add customer</strong>
+      <div class="muted">Enter customer phone with country code (eg: 9198xxxxxxxx)</div>
+      <div class="row">
+        <input id="cName" placeholder="Customer name">
+        <input id="cPhone" placeholder="Customer phone (with country code)">
+      </div>
+      <div class="row">
+        <input id="cDate" type="date">
+        <input id="cNote" placeholder="purchase note (eg: bought rice)">
+      </div>
+      <div class="row">
+        <button onclick="addCustomer()">Add customer</button>
+        <button class="btn-light" onclick="clearAddForm()">Clear</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Customers</strong>
+      <div id="customersContainer" class="muted">No customers yet.</div>
+    </div>
+
+    <div class="card">
+      <strong>Reminders</strong>
+      <div id="remindersContainer" class="muted">No reminders scheduled.</div>
+    </div>
+
+    <div class="card">
+      <strong>Reply Generator (templates)</strong>
+      <div class="muted">Paste review, pick tone, get ready-to-send reply (copy/paste or use in Google Business).</div>
+      <textarea id="revText" rows="2" placeholder="Paste customer review here"></textarea>
+      <div class="row">
+        <select id="replyTone">
+          <option value="polite">Polite (English)</option>
+          <option value="apologetic">Apologetic (English)</option>
+          <option value="hinglish">Hinglish / Local</option>
+        </select>
+        <button onclick="generateReply()">Generate</button>
+      </div>
+      <div id="replyOut" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <strong>Google Score Calculator</strong>
+      <div class="muted">Enter basic numbers, click compute → score out of 100.</div>
+      <div class="row">
+        <input id="g_rating" placeholder="Rating (0-5)">
+        <input id="g_total" placeholder="Total reviews (eg 45)">
+      </div>
+      <div class="row">
+        <input id="g_photos" placeholder="Photo count (eg 5)">
+        <select id="g_hours"><option value="1">Has Hours</option><option value="0">No Hours</option></select>
+      </div>
+      <div class="row">
+        <select id="g_phone"><option value="1">Has Phone</option><option value="0">No Phone</option></select>
+        <select id="g_website"><option value="1">Has Website</option><option value="0">No Website</option></select>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button onclick="computeGoogleScoreUI()">Compute Score</button>
+        <div id="gscore" style="padding:8px"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Quick tips / how to use</strong>
+      <ul>
+        <li>Add customers after sale. Click <span class="pill">Feedback</span> to send review request.</li>
+        <li>If customer says unhappy, they reply to WhatsApp — use <span class="pill">Capture</span> to save private feedback.</li>
+        <li>Use <span class="pill">Schedule</span> to set follow-up offers (30/60/90 days) — then on due date click <span class="pill">Send</span>.</li>
+      </ul>
+    </div>
+  </div>
+
+<script>
+  // Simple localStorage-based app
+  const KEY_C = 'dx_customers_v1';
+  const KEY_S = 'dx_settings_v1';
+
+  function uid(){ return 'id'+Math.random().toString(36).slice(2,9); }
+
+  function saveSettings(){
+    const s = {
+      shopName: document.getElementById('shopName').value.trim(),
+      shopPhone: document.getElementById('shopPhone').value.trim(),
+      reviewLink: document.getElementById('reviewLink').value.trim()
+    };
+    localStorage.setItem(KEY_S, JSON.stringify(s));
+    alert('Saved settings');
+    loadSettings();
+  }
+  function loadSettings(){
+    const s = JSON.parse(localStorage.getItem(KEY_S) || '{}');
+    document.getElementById('shopName').value = s.shopName||'';
+    document.getElementById('shopPhone').value = s.shopPhone||'';
+    document.getElementById('reviewLink').value = s.reviewLink||'';
+    return s;
+  }
+
+  function getCustomers(){ return JSON.parse(localStorage.getItem(KEY_C) || '[]'); }
+  function saveCustomers(arr){ localStorage.setItem(KEY_C, JSON.stringify(arr)); renderCustomers(); renderReminders(); }
+
+  function addCustomer(){
+    const name = document.getElementById('cName').value.trim();
+    const phone = document.getElementById('cPhone').value.trim();
+    const date = document.getElementById('cDate').value || new Date().toISOString().slice(0,10);
+    const note = document.getElementById('cNote').value.trim();
+    if(!name || !phone){ alert('Name and phone required (with country code)'); return; }
+    const arr = getCustomers();
+    arr.push({ id: uid(), name, phone, lastPurchase: date, note, privateFeedbacks:[], reminders:[] });
+    saveCustomers(arr);
+    clearAddForm();
+  }
+  function clearAddForm(){ document.getElementById('cName').value=''; document.getElementById('cPhone').value=''; document.getElementById('cDate').value=''; document.getElementById('cNote').value=''; }
+
+  function renderCustomers(){
+    const arr = getCustomers();
+    const cont = document.getElementById('customersContainer');
+    if(!arr.length){ cont.innerHTML = '<div class="muted">No customers yet.</div>'; return; }
+    let html = '<table><tr><th>Name</th><th>Phone</th><th>Last Purchase</th><th>Note</th><th>Actions</th></tr>';
+    arr.forEach(c => {
+      html += `<tr>
+        <td>${escapeHtml(c.name)}</td>
+        <td>${escapeHtml(c.phone)}</td>
+        <td>${escapeHtml(c.lastPurchase)}</td>
+        <td>${escapeHtml(c.note||'')}</td>
+        <td>
+          <button onclick="sendFeedback('${c.id}')">Feedback</button>
+          <button class="btn-light" onclick="capturePrivate('${c.id}')">Capture</button>
+          <button class="btn-light" onclick="scheduleReminderPrompt('${c.id}')">Schedule</button>
+          <button class="btn-light" onclick="deleteCustomer('${c.id}')">Delete</button>
+        </td>
+      </tr>`;
+    });
+    html += '</table>';
+    cont.innerHTML = html;
+  }
+
+  function deleteCustomer(id){
+    if(!confirm('Delete customer?')) return;
+    const arr = getCustomers().filter(x=>x.id!==id);
+    saveCustomers(arr);
+  }
+
+  // Feedback flow: open WhatsApp prefilled message to customer
+  function sendFeedback(id){
+    const s = loadSettings();
+    if(!s.shopName || !s.reviewLink){ if(!confirm('Shop name or review link empty — continue?')) return; }
+    const c = getCustomers().find(x=>x.id===id);
+    if(!c) return alert('Customer not found');
+    const shop = s.shopName || 'Your Shop';
+    // Message gives two options: happy -> review link, unhappy -> reply to owner 
+    const date = c.lastPurchase || new Date().toISOString().slice(0,10);
+    const msg = `Hi ${c.name}, thanks for buying from ${shop} on ${date}. Agar aap khush ho to please give us a quick review: ${s.reviewLink} \n\nAgar kuch problem ho toh sirf reply karo — hum turant theek kar denge.`;
+    openWhatsApp(c.phone, msg);
+  }
+
+  function openWhatsApp(phone, msg){
+    if(!phone){ alert('Customer phone missing'); return; }
+    // Clean phone: remove plus, spaces. user must use country code
+    const clean = phone.replace(/[^0-9]/g,'');
+    const url = 'https://wa.me/' + clean + '?text=' + encodeURIComponent(msg);
+    window.open(url,'_blank');
+  }
+
+  function capturePrivate(id){
+    const c = getCustomers().find(x=>x.id===id);
+    if(!c) return;
+    const text = prompt('Enter private feedback from customer (notes). This will NOT post publicly:');
+    if(!text) return;
+    c.privateFeedbacks = c.privateFeedbacks || [];
+    c.privateFeedbacks.push({ text, date: new Date().toISOString() });
+    saveAfterEdit(c);
+    alert('Saved private feedback locally.');
+  }
+
+  function saveAfterEdit(c){
+    const arr = getCustomers().map(x=> x.id===c.id ? c : x);
+    saveCustomers(arr);
+  }
+
+  // Schedule reminders (simple)
+  function scheduleReminderPrompt(id){
+    const days = prompt('Send reminder after how many days from last purchase? (eg 30) — Enter number');
+    if(!days) return;
+    const num = parseInt(days);
+    if(isNaN(num) || num<=0) return alert('Enter valid number');
+    const c = getCustomers().find(x=>x.id===id);
+    if(!c) return;
+    const base = new Date(c.lastPurchase || new Date());
+    const remindDate = new Date(base.getTime() + num*24*60*60*1000);
+    const msg = prompt('Optional: custom message for reminder (leave blank for default):', `Hi ${c.name}, we miss you at ${loadSettings().shopName||'our shop'}. Here is a special offer for you!`);
+    const rem = { id: uid(), date: remindDate.toISOString().slice(0,10), message: msg || `Hi ${c.name}, come back — we have an offer for you!` , sent:false };
+    c.reminders = c.reminders || [];
+    c.reminders.push(rem);
+    saveAfterEdit(c);
+    alert('Reminder scheduled for ' + rem.date);
+  }
+
+  function renderReminders(){
+    const arr = getCustomers();
+    const all = [];
+    arr.forEach(c => {
+      (c.reminders||[]).forEach(r => all.push({customer:c, reminder:r}));
+    });
+    const cont = document.getElementById('remindersContainer');
+    if(!all.length){ cont.innerHTML = '<div class="muted">No reminders scheduled.</div>'; return; }
+    all.sort((a,b)=> a.reminder.date.localeCompare(b.reminder.date));
+    let html = '<table><tr><th>Date</th><th>Customer</th><th>Message</th><th>Action</th></tr>';
+    all.forEach(x => {
+      html += `<tr>
+        <td>${x.reminder.date} ${x.reminder.sent?'<span class="pill">sent</span>':''}</td>
+        <td>${escapeHtml(x.customer.name)}<br><small>${escapeHtml(x.customer.phone)}</small></td>
+        <td>${escapeHtml(x.reminder.message)}</td>
+        <td>
+          <button onclick="sendReminder('${x.customer.id}','${x.reminder.id}')">Send</button>
+          <button class="btn-light" onclick="markReminderSent('${x.customer.id}','${x.reminder.id}')">Mark sent</button>
+        </td>
+      </tr>`;
+    });
+    html += '</table>';
+    cont.innerHTML = html;
+  }
+
+  function sendReminder(customerId, reminderId){
+    const c = getCustomers().find(x=>x.id===customerId);
+    if(!c) return;
+    const r = (c.reminders||[]).find(x=>x.id===reminderId);
+    if(!r) return;
+    openWhatsApp(c.phone, r.message);
+    // Optionally mark sent after sending
+    if(confirm('Mark this reminder as sent?')){ r.sent = true; saveAfterEdit(c); }
+  }
+
+  function markReminderSent(customerId, reminderId){
+    const c = getCustomers().find(x=>x.id===customerId);
+    const r = (c.reminders||[]).find(x=>x.id===reminderId);
+    if(r){ r.sent = true; saveAfterEdit(c); alert('Marked sent'); }
+  }
+
+  // reply generator (template-based, not AI)
+  function generateReply(){
+    const text = document.getElementById('revText').value.trim();
+    const tone = document.getElementById('replyTone').value;
+    const s = loadSettings();
+    const shop = s.shopName || 'our shop';
+    let reply = '';
+    if(tone === 'polite'){
+      reply = `Hi, thank you for your review. Glad you had a good experience at ${shop}. If you need anything else, call us at ${s.shopPhone||'[phone]'}.`;
+    } else if(tone === 'apologetic'){
+      reply = `Hi, sorry for the trouble. We appreciate your feedback. Please DM or call us at ${s.shopPhone||'[phone]'} so we can fix this immediately.`;
+    } else {
+      // hinglish
+      reply = `Hi, dhanyavaad aapke feedback ke liye. Agar kuch dikkat hui ho toh humein call karen ${s.shopPhone||'[phone]'} - hum theek kar denge.`;
+    }
+    // small tweak: if review text seems negative, default to apology
+    const lowWords = ['not','bad','poor','worst','terrible','disappointed','late','wrong'];
+    const lower = text.toLowerCase();
+    if(tone!=='apologetic' && lowWords.some(w=> lower.includes(w))){ reply = `Hi, sorry to hear this. We want to make it right — please call us at ${s.shopPhone||'[phone]'} so we can fix it.`; }
+    document.getElementById('replyOut').innerHTML = `<pre>${escapeHtml(reply)}</pre><div><button onclick="copyText()">Copy</button></div>`;
+  }
+  function copyText(){
+    const t = document.querySelector('#replyOut pre').innerText;
+    navigator.clipboard.writeText(t).then(()=> alert('Copied'));
+  }
+
+  // Google score calculator (same formula as earlier)
+  function computeGoogleScore(obj){
+    let score = 0;
+    if(obj.rating) score += (obj.rating / 5) * 40;
+    if(obj.user_ratings_total) score += Math.min(obj.user_ratings_total, 100) / 100 * 20;
+    if(obj.photo_count) score += Math.min(obj.photo_count, 20) / 20 * 15;
+    if(obj.has_hours) score += 10;
+    if(obj.has_phone) score += 7;
+    if(obj.has_website) score += 8;
+    return Math.round(score);
+  }
+  function computeGoogleScoreUI(){
+    const rating = parseFloat(document.getElementById('g_rating').value) || 0;
+    const total = parseInt(document.getElementById('g_total').value) || 0;
+    const photos = parseInt(document.getElementById('g_photos').value) || 0;
+    const has_hours = document.getElementById('g_hours').value === '1';
+    const has_phone = document.getElementById('g_phone').value === '1';
+    const has_website = document.getElementById('g_website').value === '1';
+    const sc = computeGoogleScore({rating, user_ratings_total: total, photo_count: photos, has_hours, has_phone, has_website});
+    document.getElementById('gscore').innerText = `Score: ${sc}/100`;
+  }
+
+  // export/import
+  function exportData(){
+    const payload = { settings: JSON.parse(localStorage.getItem(KEY_S)||'{}'), customers: getCustomers() };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'review-and-recall-export.json'; a.click();
+    URL.revokeObjectURL(url);
+  }
+  function importDataPrompt(){
+    const text = prompt('Paste exported JSON here (full file content). Be careful — this will overwrite local customers/settings if valid.');
+    if(!text) return;
+    try{
+      const p = JSON.parse(text);
+      if(p.settings) localStorage.setItem(KEY_S, JSON.stringify(p.settings));
+      if(p.customers) localStorage.setItem(KEY_C, JSON.stringify(p.customers));
+      alert('Imported. Reloading UI.');
+      renderCustomers(); renderReminders(); loadSettings();
+    } catch(e){ alert('Invalid JSON'); }
+  }
+
+  // small helpers
+  function escapeHtml(s){ if(!s) return ''; return (s+'').replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+
+  // init UI
+  (function init(){ loadSettings(); renderCustomers(); renderReminders(); })();
+</script>
+</body>
+</html>
